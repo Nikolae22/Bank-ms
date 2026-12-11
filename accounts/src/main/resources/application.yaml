@@ -81,3 +81,28 @@ info:
 level:
   com:
     accounts: DEBUG
+
+resilience4j.circuitbreaker:
+  configs:
+    default: #qui oissimettere il nome del route locator se voglio aevere piu configs
+      slidingWindowSize: 10
+      permittedNumberOfCallsInHalfOpenState: 2
+      failureRateThreshold: 50
+      waitDurationInOpenState: 1000
+resilience4j.retry:
+  configs:
+    default:
+      maxAttempts: 3
+      waitDuration: 500
+      enableExponentialBackoff: true
+      exponentialBackoffMultiplier: 2
+      ignoreExceptions:
+        - java.long.NullPointerException
+      retryExceptions:
+        - java.util.concurrent.TimeoutException
+resilience4j.ratelimiter:
+  configs:
+    default:
+      timeoutDuration: 1000
+      limitRefreshPeriod: 5000
+      limitForPeriod: 1

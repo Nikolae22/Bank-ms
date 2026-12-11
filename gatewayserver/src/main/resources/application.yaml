@@ -13,6 +13,21 @@ spring:
             locator:
               enabled: false #questo mi serve per vedere configuraioni in localhst:8072/actuator/gateway/routes nel true
               lowerCaseServiceId: true
+          httpclient:
+            connect-timeout: 1000
+            response-timeout: 10s
+
+#mi server redis in docker compose per rate limiter patern
+  # isntall hey per fare i check
+  #hey -n 10 -c 2 http://localhost:8072/cards/api/contact-info
+  #n 10 request total
+  #c 2 alal volta
+  data:
+    redis:
+      connect-timeout: 2s
+      host: localhost
+      port: 6379
+      timeout: 1s
 
 server:
   port: ${SERVER_PORT:8080}
@@ -23,6 +38,14 @@ logging:
   level:
     com:
       gatewayserver: debug
+
+resicience4j.circuitbreaker:
+  configs:
+    default: #qui oissimettere il nome del route locator se voglio aevere piu configs
+      slidingWindowSize: 10
+      permittedNumberOfCallsInHalfOpenState: 2
+      failureRateThreshold: 50
+      waitDurationInOpenState: 1000
 
 management:
   endpoints:

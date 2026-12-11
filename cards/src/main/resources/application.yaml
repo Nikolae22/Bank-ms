@@ -77,3 +77,9 @@ info:
 level:
   com:
     cards: DEBUG
+
+resilience4j.bulkhead:
+  config:
+    default:
+      maxConcurrentCalls: 2
+      maxWaitDuration: 1

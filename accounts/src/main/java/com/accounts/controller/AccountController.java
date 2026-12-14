@@ -41,6 +41,7 @@ public class AccountController {
     public ResponseEntity<ResponseDto> createAccount(
             @RequestBody CustomerDto customerDto){
         iAccountsService.createAccount(customerDto);
+        log.info("successfully created account for mobileNumber {}",customerDto.getMobileNumber());
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(new ResponseDto(
                         AccountsConstants.STATUS_201,
@@ -51,6 +52,7 @@ public class AccountController {
     @GetMapping("/fetch")
     public ResponseEntity<CustomerDto> fetAccountDetails(
             @RequestParam String mobileNumber){
+        log.info("Fetching account details for mobileNumber {}",mobileNumber);
         CustomerDto customerDto = iAccountsService.fetchAccount(mobileNumber);
         return ResponseEntity.status(HttpStatus.OK)
                 .body(customerDto);
@@ -58,8 +60,10 @@ public class AccountController {
 
     @PutMapping("/update")
     public ResponseEntity<ResponseDto> updateAccountDetails(@RequestBody CustomerDto customerDto){
+        log.info("Updating account details for mobileNumber {}",customerDto.getMobileNumber());
         boolean isUpdated=iAccountsService.updateAccount(customerDto);
         if (isUpdated){
+            log.info("Succ updated account details for mobile number {}",customerDto.getMobileNumber());
             return ResponseEntity.status(
                     HttpStatus.OK)
                     .body(new ResponseDto(
@@ -67,6 +71,7 @@ public class AccountController {
                             AccountsConstants.MESSAGE_200
                     ));
         }else {
+            log.warn("failed to update account details for mobileNumber {}",customerDto.getMobileNumber());
             return ResponseEntity.status(
                     HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new ResponseDto(AccountsConstants.STATUS_500,
@@ -78,12 +83,15 @@ public class AccountController {
     public ResponseEntity<ResponseDto> deleteAccountDetails(@RequestParam
                                                             @Pattern(regexp = "(^$|[0-9]{10})", message = "Mobile number must be 10 digits")
                                                             String mobileNumber) {
+        log.info("deleting account details for mobileNumber {}",mobileNumber);
         boolean isDeleted = iAccountsService.deleteAccount(mobileNumber);
         if (isDeleted) {
+            log.info("succ deleting account details for mobileNumber {}",mobileNumber);
             return ResponseEntity
                     .status(HttpStatus.OK)
                     .body(new ResponseDto(AccountsConstants.STATUS_200, AccountsConstants.MESSAGE_200));
         } else {
+            log.warn("failed deleting account details for mobileNumber {}",mobileNumber);
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new ResponseDto(AccountsConstants.STATUS_417, AccountsConstants.MESSAGE_417_DELETE));

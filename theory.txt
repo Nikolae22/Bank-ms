@@ -192,6 +192,27 @@ enviroment variables-> SPTING_PROFILES_ACTIVE=prod;BUILD_VERSION=1.8
  docker run -p 3306:3306 --name accountsdb -e MYSQL_ROOT_PASSWORD=root
             -e MYSQL_DATABASE=accountsdb -v "path for volumes"  -d mysql
 
+#GRAFANA PER EXECUTED
+docker run -d -p 3000:3000 -p 4317:4317 -p 4318:4318 frafana/otel-lgtm
+nel 3000-> signin admin admin
+
+poi in tutti i ms
+   <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-opentelemetry</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.opentelemetry.instrumentation</groupId>
+            <artifactId>opentelemetry-logback-appender-1.0</artifactId>
+            <version>2.34.0-alpha</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.opentelemetry</groupId>
+            <artifactId>opentelemetry-api-incubator</artifactId>
+            <version>1.43.0-alpha</version>
+        </dependency>
+
 
 
 

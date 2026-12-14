@@ -12,7 +12,10 @@ import com.accounts.mapper.CustomerMapper;
 import com.accounts.repositery.AccountsRepository;
 import com.accounts.repositery.CustomerRepository;
 import com.accounts.service.IAccountsService;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -23,18 +26,24 @@ import java.util.Random;
 @RequiredArgsConstructor
 public class IAccountsServiceImpl implements IAccountsService {
 
+    private static final Logger logger = LoggerFactory.getLogger(IAccountsServiceImpl.class);
     private final AccountsRepository accountsRepository;
     private final CustomerRepository customerRepository;
+    private final MeterRegistry meterRegistry;
 
     @Override
     public void createAccount(CustomerDto customerDto) {
         Customer customer= CustomerMapper.mapToCustomer(customerDto,new Customer());
         Optional<Customer> optionalCustomer=customerRepository.findByMobileNumber(customerDto.getMobileNumber());
         if (optionalCustomer.isPresent()){
+            logger.warn("Customer already registered with mobileNumber: {}", customerDto.getMobileNumber());
             throw new CustomerAlreadyExistsException("Customer already registered with given mobile number "+customerDto.getMobileNumber());
         }
         Customer saved = customerRepository.save(customer);
-        accountsRepository.save(createNewAccounts(saved));
+        Accounts newAccount = accountsRepository.save(createNewAccounts(saved));
+        logger.debug("Created new account with accountNumber {}, for customerId{}",
+                newAccount.getAccountNumber(), newAccount.getCustomerId());
+        meterRegistry.counter("accounts.operations","operation","created").increment();
     }
 
     /**
@@ -68,6 +77,7 @@ public class IAccountsServiceImpl implements IAccountsService {
         boolean isUpdated=false;
         AccountsDto accountsDto=customerDto.getAccountsDto();
         if (accountsDto!=null){
+            logger.debug("Updating account with accountNumber: {}", accountsDto.getAccountNumber());
             Accounts accounts=accountsRepository.findById(accountsDto.getAccountNumber())
                     .orElseThrow(()->new ResourceNotFoundException("Account not found with this account number "
                     + accountsDto.getAccountNumber().toString()));
@@ -82,6 +92,7 @@ public class IAccountsServiceImpl implements IAccountsService {
             customerRepository.save(customer);
             isUpdated=true;
         }
+        meterRegistry.counter("accounts.operations","operation","updated").increment();
         return isUpdated;
     }
 
@@ -92,6 +103,8 @@ public class IAccountsServiceImpl implements IAccountsService {
         );
         accountsRepository.deleteByCustomerId(customer.getCustomerId());
         customerRepository.deleteById(customer.getCustomerId());
+        logger.debug("Deleted account and customer records for customerId: {}", customer.getCustomerId());
+        meterRegistry.counter("accounts.operations","operation","deleted").increment();
         return true;
     }
 

@@ -25,10 +25,10 @@ public class CustomerController {
 
     @GetMapping("/fetchCustomerDetails")
     public ResponseEntity<CustomerDetailsDto> fetchCustomerDetails(
-            @RequestHeader("bank-correlation-id")String correlationId,
             @RequestParam String mobileNumber){
-        logger.debug("bank-correlation-id found {}",correlationId);
-        CustomerDetailsDto customerDetailsDto = iCustomerService.fetchCustomerDetails(mobileNumber,correlationId);
+        logger.info("Fetching customer details for mobileNumber {}",mobileNumber);
+        CustomerDetailsDto customerDetailsDto = iCustomerService.fetchCustomerDetails(mobileNumber);
+        logger.info("Successfully fetching customer details for mobileNumber {}",mobileNumber);
         return ResponseEntity.status(HttpStatus.OK).body(customerDetailsDto);
     }
 }

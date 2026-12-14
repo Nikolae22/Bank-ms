@@ -2,6 +2,7 @@ package com.accounts.service.impl;
 
 import com.accounts.constants.AccountsConstants;
 import com.accounts.dto.AccountsDto;
+import com.accounts.dto.AccountsMsgDto;
 import com.accounts.dto.CustomerDto;
 import com.accounts.entity.Accounts;
 import com.accounts.entity.Customer;
@@ -16,6 +17,7 @@ import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.cloud.stream.function.StreamBridge;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -30,6 +32,8 @@ public class IAccountsServiceImpl implements IAccountsService {
     private final AccountsRepository accountsRepository;
     private final CustomerRepository customerRepository;
     private final MeterRegistry meterRegistry;
+    //dependecy che mi serve per comnciare con rubbit levento
+    private final StreamBridge streamBridge;
 
     @Override
     public void createAccount(CustomerDto customerDto) {
@@ -44,6 +48,22 @@ public class IAccountsServiceImpl implements IAccountsService {
         logger.debug("Created new account with accountNumber {}, for customerId{}",
                 newAccount.getAccountNumber(), newAccount.getCustomerId());
         meterRegistry.counter("accounts.operations","operation","created").increment();
+        sendCommunication(newAccount,saved);
+
+    }
+
+    /**
+     * send communication per rabbitmq con stream bridge
+     * sendCommunication-out-0 deffinito in applciation porperty
+     * @param accounts
+     * @param customer
+     */
+    private void sendCommunication(Accounts accounts, Customer customer){
+        var accountsMsgDto=new AccountsMsgDto(accounts.getAccountNumber(),customer.getName(),
+                customer.getEmail(),customer.getMobileNumber());
+        logger.info("Sending communication request for the details {}",accountsMsgDto);
+        var result=streamBridge.send("sendCommunication-out-0",accountsMsgDto);
+        logger.info("Is the communciaiton request successfully triggered ? {}",result);
     }
 
     /**
@@ -123,5 +143,26 @@ public class IAccountsServiceImpl implements IAccountsService {
         newAccounts.setAccountType(AccountsConstants.SAVINGS);
         newAccounts.setBranchAddress(AccountsConstants.ADDRESS);
         return newAccounts;
+    }
+
+
+    /**
+     * metodo per updade communciation sw ce ce accoutns or no
+     * @param accountNumber
+     * @return
+     */
+    @Override
+    public boolean updateCommunicationStatus(Long accountNumber){
+        boolean isUpdated=false;
+        if (accountNumber !=null){
+            Accounts accounts=accountsRepository.findById(accountNumber)
+                    .orElseThrow(()->new ResourceNotFoundException("Account not found with this account number "
+                            + accountNumber.toString()));
+            accounts.setCommunicationSw(true);
+            accountsRepository.save(accounts);
+            isUpdated=true;
+        }
+        return isUpdated;
+
     }
 }

@@ -35,6 +35,23 @@ spring:
     active:
       - "prod"
       #- "qa"
+  cloud:
+    function:
+#      definition: updateCommunication;function2;function3
+      definition: updateCommunication
+    stream:
+      bindings:
+        updateCommunication-in-0:
+          destination: communication-sent
+          group: ${spring.applicaiton.name}
+        sendCommunication-out-0:
+          destination: send-communication
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    connection-timeout: 1s
 
 eureka:
   instance:

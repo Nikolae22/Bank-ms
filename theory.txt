@@ -213,6 +213,15 @@ poi in tutti i ms
             <version>1.43.0-alpha</version>
         </dependency>
 
+#SECURITY
+per instalalre keyclock sul pc con docker easy
+docker run -p 127.0.0.1:7080:8080
+ -e KC_BOOTSTRAP_ADMIN_USERNAME=admin
+ -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin
+ -v keycloak_data:/opt/keycloack/data
+ quay.io/keycloak/keycloak:26.8.2
+ start-dev
+
 
 
 

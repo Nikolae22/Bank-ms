@@ -32,4 +32,11 @@ public interface IAccountsService {
      * @return boolean indicating if the delete of account details is successful or not
      */
     boolean deleteAccount(String mobileNumber);
+
+    /**
+     *
+     * @param accountNumber
+     * @return boolean indicating if the update of communicaiton status is successful or not
+     */
+    boolean updateCommunicationStatus(Long accountNumber);
 }

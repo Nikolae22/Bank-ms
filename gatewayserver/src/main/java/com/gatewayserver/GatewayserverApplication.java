@@ -35,7 +35,7 @@ public class GatewayserverApplication {
                                         .setFallbackUri("forward:/contactSupport"))
                         )
                                 .uri("lb://ACCOUNTS"))
-                .route(p->p.path("/banl/cards/**")
+                .route(p->p.path("/bank/cards/**")
                         .filters(f->f.rewritePath("/bank/cards/(?<segment>.*)","/${segment}")
                                 .addResponseHeader("X-Response-Time"
                                         , LocalDateTime.now().toString())

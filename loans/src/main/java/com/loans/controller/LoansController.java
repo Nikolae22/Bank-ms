@@ -62,8 +62,7 @@ public class LoansController {
     }
     )
     @PostMapping("/create")
-    public ResponseEntity<ResponseDto> createLoan(@RequestParam
-                                                  String mobileNumber) {
+    public ResponseEntity<ResponseDto> createLoan(@RequestParam String mobileNumber) {
         iLoansService.createLoan(mobileNumber);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -89,11 +88,7 @@ public class LoansController {
     }
     )
     @GetMapping("/fetch")
-    public ResponseEntity<LoansDto> fetchLoanDetails(
-            @RequestHeader("bank-correlation-id") String correlationId,
-            @RequestParam
-            String mobileNumber) {
-        logger.debug("bank-correlation-id found {}",correlationId);
+    public ResponseEntity<LoansDto> fetchLoanDetails(@RequestParam String mobileNumber) {
         LoansDto loansDto = iLoansService.fetchLoan(mobileNumber);
         return ResponseEntity.status(HttpStatus.OK).body(loansDto);
     }
@@ -158,8 +153,7 @@ public class LoansController {
     }
     )
     @DeleteMapping("/delete")
-    public ResponseEntity<ResponseDto> deleteLoanDetails(@RequestParam
-                                                         String mobileNumber) {
+    public ResponseEntity<ResponseDto> deleteLoanDetails(@RequestParam String mobileNumber) {
         boolean isDeleted = iLoansService.deleteLoan(mobileNumber);
         if (isDeleted) {
             return ResponseEntity

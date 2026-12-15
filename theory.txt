@@ -222,6 +222,21 @@ docker run -p 127.0.0.1:7080:8080
  quay.io/keycloak/keycloak:26.8.2
  start-dev
 
+#KAFKA
+docker run -p 9092:9092 apache/kafka:4.3.1
+<dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-kafka</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-stream-binder-kafka</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-stream</artifactId>
+        </dependency>
+
 
 
 

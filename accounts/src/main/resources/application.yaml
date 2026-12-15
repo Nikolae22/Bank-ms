@@ -46,12 +46,10 @@ spring:
           group: ${spring.applicaiton.name}
         sendCommunication-out-0:
           destination: send-communication
-  rabbitmq:
-    host: localhost
-    port: 5672
-    username: guest
-    password: guest
-    connection-timeout: 1s
+      kafka:
+        binder:
+          brokers:
+            - localhost:9092
 
 eureka:
   instance:
